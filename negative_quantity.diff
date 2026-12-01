@@ -1,0 +1,83 @@
+--- /mnt/user-data/uploads/app.py	2026-12-01 06:09:08.008349000 +0000
++++ app.py	2026-12-01 06:11:26.523735051 +0000
+@@ -414,14 +414,16 @@
+           qty = Decimal(raw_qty)
+         except (ValueError, InvalidOperation):
+           raise ValueError('Некорректный товар или количество!')
+-        if not qty.is_finite() or qty <= 0:
+-          raise ValueError('Количество должно быть больше нуля!')
++        if not qty.is_finite() or qty == 0:
++          raise ValueError('Количество не может быть равно нулю!')
+         if qty != qty.quantize(Decimal('0.01')):
+           raise ValueError('Количество: не более 2 знаков после запятой!')
+         if item_id not in allowed_ids:
+           raise ValueError('Товар не найден в организации!')
+         merged[item_id] = merged.get(item_id, Decimal('0')) + qty
+ 
++      # Если одна и та же позиция дана с плюсом и минусом и сумма стала 0, строку не сохраняем
++      merged = {k: v for k, v in merged.items() if v != 0}
+       if not merged:
+         raise ValueError('Добавьте хотя бы одну позицию товара!')
+ 
+@@ -614,12 +616,20 @@
+ 
+       for i in range(len(item_ids)):
+         if i < len(quantities) and quantities[i]:
+-          qty_str = str(quantities[i]).strip()
++          qty_str = str(quantities[i]).strip().replace(',', '.')
+           if qty_str:
++            try:
++              qty_val = Decimal(qty_str)
++            except InvalidOperation:
++              raise ValueError('Некорректное количество!')
++            if not qty_val.is_finite() or qty_val == 0:
++              raise ValueError('Количество не может быть равно нулю!')
++            if qty_val != qty_val.quantize(Decimal('0.01')):
++              raise ValueError('Количество: не более 2 знаков после запятой!')
+             cursor.execute(
+                 'INSERT INTO sales_items (doc_id, item_id, quantity) VALUES'
+                 ' (%s, %s, %s)',
+-                (doc_id, int(item_ids[i]), float(qty_str)),
++                (doc_id, int(item_ids[i]), qty_val),
+             )
+ 
+       conn.commit()
+@@ -1145,7 +1155,7 @@
+       '4. Категория и номер МТТ — как на листе «МТТ».',
+       '5. Наименование товара — как на листе «Товары» (ед. изм. можно не указывать,'
+       ' если название в справочнике одно).',
+-      '6. Количество: число, не более 2 знаков после запятой, больше нуля.',
++      '6. Количество: число, не более 2 знаков после запятой, не равно нулю. Для возврата укажите минус (например, -5).',
+       '7. Если хоть одна строка содержит ошибку, ни одна накладная не сохранится.',
+       '8. Даты, закрытые для редактирования, импортировать нельзя.',
+   ]:
+@@ -1264,8 +1274,8 @@
+           qty = Decimal(str(row[5] if row[5] is not None else '').strip().replace(',', '.'))
+         except InvalidOperation:
+           raise ValueError('количество должно быть числом')
+-        if not qty.is_finite() or qty <= 0:
+-          raise ValueError('количество должно быть больше нуля')
++        if not qty.is_finite() or qty == 0:
++          raise ValueError('количество не может быть равно нулю')
+         if qty != qty.quantize(Decimal('0.01')):
+           raise ValueError('количество: не более 2 знаков после запятой')
+ 
+@@ -1279,6 +1289,8 @@
+       except ValueError as e:
+         errors.append(f'строка {idx}: {e}')
+ 
++    groups = {k: {i: q for i, q in v.items() if q != 0} for k, v in groups.items()}
++    groups = {k: v for k, v in groups.items() if v}
+     if errors:
+       shown = '; '.join(errors[:15])
+       more = f' и еще {len(errors) - 15}' if len(errors) > 15 else ''
+--- /mnt/user-data/uploads/sales.html	2026-12-01 06:09:11.659458000 +0000
++++ sales.html	2026-12-01 06:11:21.877442118 +0000
+@@ -31,6 +31,7 @@
+ 
+             <hr>
+             <h5>Позиции товаров (товары организации {{ current_org }})</h5>
++            <p class="small text-muted mb-2">Для возврата товара укажите количество со знаком минус, например <b>-5</b>.</p>
+             <div id="items-container">
+                 <div class="row g-2 mb-2 item-row align-items-center">
+                     <div class="col-md-7">
