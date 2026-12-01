@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Отгрузки организации: <span class="text-primary">{{ current_org }}</span></h2>
+    <h2><span class="text-primary">{{ current_org }}</span></h2>
 </div>
 {% if not is_admin %}
 <p class="text-muted small mb-3">Редактирование открыто для накладных с <b>{{ edit_open_from|date_ru }}</b>. Более ранние накладные закрыты, их может открыть администратор.</p>
@@ -19,7 +19,7 @@
                            {% if not is_admin %}min="{{ edit_open_from.isoformat() }}"{% endif %}>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">МТТ (Общие)</label>
+                    <label class="form-label">МТТ</label>
                     <select name="client_id" class="form-select" required>
                         <option value="" disabled selected>Выберите МТТ...</option>
                         {% for client in clients %}
@@ -30,8 +30,8 @@
             </div>
 
             <hr>
-            <h5>Позиции товаров (товары организации {{ current_org }})</h5>
-            <p class="small text-muted mb-2">Для возврата товара укажите количество со знаком минус, например <b>-5</b>.</p>
+            <h5>Позиции товаров {{ current_org }}</h5>
+            <p class="small text-muted mb-2">Для возврата товара укажите количество со знаком минус</p>
             <div id="items-container">
                 <div class="row g-2 mb-2 item-row align-items-center">
                     <div class="col-md-7">
@@ -173,7 +173,7 @@
                         <th>№ Накладной</th>
                         <th>Дата</th>
                         <th>МТТ</th>
-                        <th>Состав накладной (Товары)</th>
+                        <th>Состав накладной</th>
                         <th>Сотрудник</th>
                         <th style="width: 150px;">Действия</th>
                     </tr>
@@ -183,7 +183,7 @@
                     <tr>
                         <td><strong>{{ doc.doc_number }}</strong></td>
                         <td>{{ doc.date|date_ru }}</td>
-                        <td>{{ doc.category }} — МТТ №{{ doc.client_number }}</td>
+                        <td>{{ doc.category }}  №{{ doc.client_number }}</td>
                         <td>{{ doc.items_summary }}</td>
                         <td>
                             <span class="badge bg-secondary">{{ doc.author_name or 'Система' }}</span>
