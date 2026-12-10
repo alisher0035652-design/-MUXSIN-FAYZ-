@@ -211,7 +211,7 @@ def init_db_schema():
 
     cursor.execute('SELECT COUNT(*) AS cnt FROM users')
     if cursor.fetchone()['cnt'] == 0:
-      default_pass = generate_password_hash('admin123')
+      default_pass = generate_password_hash('admin7755')
       cursor.execute(
           'INSERT INTO users (username, password_hash, full_name, role,'
           ' clear_password) VALUES (%s, %s, %s, %s, %s)',
