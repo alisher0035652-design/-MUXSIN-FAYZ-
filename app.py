@@ -215,7 +215,7 @@ def init_db_schema():
       cursor.execute(
           'INSERT INTO users (username, password_hash, full_name, role,'
           ' clear_password) VALUES (%s, %s, %s, %s, %s)',
-          ('admin', default_pass, 'Главный Администратор', 'admin', 'admin123'),
+          ('admin', default_pass, 'Главный Администратор', 'admin', 'admin7755'),
       )
 
     conn.commit()
